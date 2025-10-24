@@ -11,6 +11,7 @@ No external APIs required. Local-only algorithms.
 - **Symbolic Math plugin:** SymPy simplify/solve/diff/integrate/series.
 - **Custom Skill plugin:** compose pipelines as JSON; save and execute them later.
 - **Self-modification:** “teach” new skills (JSON spec) that become new pipelines.
+- **Performance monitoring:** adaptive resource limits, compressed caches, and live dashboards (see [performance report](docs/performance_report.md)).
 
 ## Install
 ```bash
@@ -25,13 +26,48 @@ streamlit run app.py
 ```
 
 ## Run (CLI)
-List plugins:
+The Click-based CLI exposes discovery, single-run, batch, and documentation tooling.
+
+List plugins and metadata:
 ```bash
-python cli.py --list
+python cli.py list
+# or show a table with python cli.py list --format table
 ```
-Run Arithmetic Resonance:
+
+Execute a single plugin with inline JSON parameters:
 ```bash
-python cli.py --plugin arithmetic_resonance --params '{"N":1009,"Pmax":97,"steps":48,"sigma":0.5,"t":12.0}' --text "run AR"
+python cli.py run --plugin arithmetic_resonance --text "run AR" \
+  --params '{"N": 101, "Pmax": 43, "steps": 16, "sigma": 0.5, "t": 4.0}'
+```
+
+Run multiple parameter sets with aggregation and CSV output:
+```bash
+python cli.py batch --plugin arithmetic_resonance \
+  --params '{"N": 101, "Pmax": 43, "steps": 16, "sigma": 0.5, "t": 4.0}' \
+  --params '{"N": 103, "Pmax": 47, "steps": 20, "sigma": 0.55, "t": 5.0}' \
+  --output-format csv --output results.csv --no-progress
+```
+
+Generate configuration templates for reuse (supports `json` and `yaml`):
+```bash
+python cli.py template --plugin arithmetic_resonance --mode batch --format yaml --output ar_batch.yaml
+```
+
+The resulting template can be used with the `--config` flag:
+```bash
+python cli.py batch --config ar_batch.yaml --output-format hdf5 --output ar_batch.h5
+```
+
+Enable shell completions and view the built-in man page:
+```bash
+python cli.py completion bash > ares-completion.sh
+python cli.py manpage > ares.1
+```
+
+Inspect registered CLI extensions (such as the built-in health inspector):
+```bash
+python cli.py extensions
+python cli.py health --json
 ```
 
 ## Teach a new skill

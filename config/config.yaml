@@ -1,0 +1,112 @@
+version: 1
+
+defaults:
+  plugin: arithmetic_resonance
+  debug: false
+  timeout_seconds: 60.0
+  preset: research
+
+ui:
+  theme: plotly
+  color_palette:
+    - "#4c78a8"
+    - "#f58518"
+    - "#e45756"
+    - "#72b7b2"
+    - "#54a24b"
+  layout: wide
+  show_cache_controls: true
+  show_debug_toggle: true
+  enable_configuration_editor: true
+  autosave_runtime_updates: true
+
+plugins:
+  arithmetic_resonance:
+    enabled: true
+    parameters:
+      steps: 48
+      sigma: 0.5
+      t: 12.0
+    cache:
+      backend: memory
+      ttl: 3600
+      max_entries: 32
+      retention_policy: lru
+    secure:
+      research_token:
+        env: ARES_ARITHMETIC_TOKEN
+  physics_bridge:
+    enabled: true
+    cache:
+      backend: memory
+      ttl: 5400
+      max_entries: 24
+      retention_policy: lru
+  symbolic_math:
+    enabled: true
+    cache:
+      backend: memory
+      ttl: 1800
+      max_entries: 64
+      retention_policy: lru
+  custom_skill:
+    enabled: true
+
+logging:
+  level: INFO
+  path: logs/ares.log
+  max_bytes: 5242880
+  backups: 5
+  json_output: true
+  console: true
+  diagnose_health: true
+
+performance:
+  cpu_limit_seconds: 15.0
+  memory_limit_mb: 2048
+  history: 128
+  alert_cpu_ratio: 1.5
+  alert_memory_ratio: 1.4
+
+cache:
+  backend: memory
+  ttl: 1800
+  max_entries: 128
+  retention_policy: lru
+  backend_options: {}
+  warm_on_start: true
+
+presets:
+  research:
+    defaults:
+      debug: false
+    ui:
+      theme: plotly_dark
+      show_cache_controls: true
+    logging:
+      level: INFO
+  teaching:
+    defaults:
+      debug: true
+    ui:
+      theme: seaborn
+      show_cache_controls: false
+    logging:
+      level: WARNING
+  development:
+    defaults:
+      debug: true
+    logging:
+      level: DEBUG
+    cache:
+      ttl: 600
+
+security:
+  sensitive_keys:
+    - api_key
+    - token
+    - secret
+    - password
+    - key
+  mask: "\u2022\u2022\u2022\u2022"
+  protect_secure_outputs: true

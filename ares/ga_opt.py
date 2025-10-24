@@ -1,12 +1,23 @@
 
+"""Simple evolution strategy utility used by some plugins."""
+
+from typing import Callable, Optional, Sequence, Tuple
+
 import numpy as np
 
-def evolve_params(score_fn, init_vec, bounds, steps=50, pop=16, elite=4, sigma=0.2, seed=123):
-    """
-    Minimal evolution strategy on a real vector.
-    - score_fn(vec) -> higher is better
-    - bounds: list of (lo, hi) or None for each dim
-    """
+
+def evolve_params(
+    score_fn: Callable[[np.ndarray], float],
+    init_vec: Sequence[float],
+    bounds: Sequence[Optional[Tuple[float, float]]],
+    steps: int = 50,
+    pop: int = 16,
+    elite: int = 4,
+    sigma: float = 0.2,
+    seed: int = 123,
+) -> Tuple[np.ndarray, float]:
+    """Run a minimal evolution strategy on a real-valued parameter vector."""
+
     rng = np.random.default_rng(seed)
     dim = len(init_vec)
     best_vec = np.array(init_vec, dtype=float)
@@ -18,15 +29,16 @@ def evolve_params(score_fn, init_vec, bounds, steps=50, pop=16, elite=4, sigma=0
         for _ in range(pop):
             z = rng.normal(size=dim)
             v = mean + sigma * z
-            # clip to bounds
-            for i, b in enumerate(bounds):
-                if b is None: continue
-                lo, hi = b
+            # Clip to parameter bounds when provided to keep search feasible.
+            for i, bound in enumerate(bounds):
+                if bound is None:
+                    continue
+                lo, hi = bound
                 v[i] = max(lo, min(hi, v[i]))
-            s = score_fn(v)
-            cand.append((s, v))
+            score = score_fn(v)
+            cand.append((score, v))
         cand.sort(key=lambda x: -x[0])
-        elites = np.array([v for s, v in cand[:elite]])
+        elites = np.array([vec for score, vec in cand[:elite]])
         mean = elites.mean(axis=0)
         if cand[0][0] > best_score:
             best_score, best_vec = cand[0][0], cand[0][1].copy()
