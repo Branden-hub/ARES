@@ -1,0 +1,7 @@
+include README.md
+include LICENSE
+include CHANGELOG.md
+recursive-include docs *.rst *.md *.png *.svg *.py Makefile make.bat
+recursive-include config *.yaml *.yml *.json
+recursive-include data *.json *.yaml *.yml
+prune docs/_build

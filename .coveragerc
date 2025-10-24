@@ -1,0 +1,11 @@
+[run]
+branch = True
+source = ares
+omit =
+    tests/*
+
+[report]
+show_missing = True
+skip_covered = True
+precision = 2
+fail_under = 85
