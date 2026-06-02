@@ -1,4 +1,4 @@
 streamlit>=1.36
-numpy>=1.26
+numpy>=2.4.6
 matplotlib>=3.8
 sympy>=1.12
